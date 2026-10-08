@@ -28,20 +28,24 @@ public class SalesmanService {
     private final PromoterRepository promoterRepository;
     private final ShopRegistrationRepository shopRegistrationRepository;
     private final BusinessLeadRepository businessLeadRepository;
+    private final FieldForceAccessService accessService;
 
     public SalesmanService(
             SalesmanRepository salesmanRepository,
             PromoterRepository promoterRepository,
             ShopRegistrationRepository shopRegistrationRepository,
-            BusinessLeadRepository businessLeadRepository) {
+            BusinessLeadRepository businessLeadRepository,
+            FieldForceAccessService accessService) {
         this.salesmanRepository = salesmanRepository;
         this.promoterRepository = promoterRepository;
         this.shopRegistrationRepository = shopRegistrationRepository;
         this.businessLeadRepository = businessLeadRepository;
+        this.accessService = accessService;
     }
 
     @Transactional
     public SalesmanResponse create(SalesmanUpsert r) {
+        accessService.assertCanCreateSalesman();
         long tenantId = TenantIds.require();
         Promoter promoter = promoterRepository.findByTenantIdAndId(tenantId, r.promoterId())
                 .orElseThrow(() -> new NotFoundException("Promoter not found"));
@@ -59,6 +63,7 @@ public class SalesmanService {
 
     @Transactional
     public SalesmanResponse update(Long id, SalesmanUpsert r) {
+        accessService.assertWorkforceWritable();
         long tenantId = TenantIds.require();
         Salesman s = load(tenantId, id);
         Promoter promoter = promoterRepository.findByTenantIdAndId(tenantId, r.promoterId())
@@ -72,6 +77,7 @@ public class SalesmanService {
 
     @Transactional
     public SalesmanResponse setStatus(Long id, FieldPersonStatus status) {
+        accessService.assertWorkforceWritable();
         Salesman s = load(TenantIds.require(), id);
         s.setStatus(status);
         s.setUpdatedAt(Instant.now());
@@ -81,6 +87,7 @@ public class SalesmanService {
 
     @Transactional
     public void delete(Long id) {
+        accessService.assertWorkforceWritable();
         long tenantId = TenantIds.require();
         Salesman s = load(tenantId, id);
         if (shopRegistrationRepository.countByTenantIdAndSalesman(tenantId, s) > 0) {

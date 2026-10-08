@@ -40,6 +40,7 @@ public class PromoterService {
     private final ShopRegistrationRepository shopRegistrationRepository;
     private final CommissionEntryRepository commissionEntryRepository;
     private final BusinessLeadRepository businessLeadRepository;
+    private final FieldForceAccessService accessService;
 
     public PromoterService(
             PromoterRepository promoterRepository,
@@ -47,17 +48,20 @@ public class PromoterService {
             SalesmanRepository salesmanRepository,
             ShopRegistrationRepository shopRegistrationRepository,
             CommissionEntryRepository commissionEntryRepository,
-            BusinessLeadRepository businessLeadRepository) {
+            BusinessLeadRepository businessLeadRepository,
+            FieldForceAccessService accessService) {
         this.promoterRepository = promoterRepository;
         this.territoryRepository = territoryRepository;
         this.salesmanRepository = salesmanRepository;
         this.shopRegistrationRepository = shopRegistrationRepository;
         this.commissionEntryRepository = commissionEntryRepository;
         this.businessLeadRepository = businessLeadRepository;
+        this.accessService = accessService;
     }
 
     @Transactional
     public PromoterResponse create(PromoterUpsert r) {
+        accessService.assertCanCreatePromoter();
         long tenantId = TenantIds.require();
         Promoter p = new Promoter();
         p.setTenantId(tenantId);
@@ -72,6 +76,7 @@ public class PromoterService {
 
     @Transactional
     public PromoterResponse update(Long id, PromoterUpsert r) {
+        accessService.assertWorkforceWritable();
         Promoter p = load(TenantIds.require(), id);
         applyUpsert(p, r);
         p.setUpdatedAt(Instant.now());
@@ -81,6 +86,7 @@ public class PromoterService {
 
     @Transactional
     public PromoterResponse setStatus(Long id, FieldPersonStatus status) {
+        accessService.assertWorkforceWritable();
         Promoter p = load(TenantIds.require(), id);
         p.setStatus(status);
         p.setUpdatedAt(Instant.now());
@@ -90,6 +96,7 @@ public class PromoterService {
 
     @Transactional
     public void delete(Long id) {
+        accessService.assertWorkforceWritable();
         long tenantId = TenantIds.require();
         Promoter p = load(tenantId, id);
         if (salesmanRepository.countByTenantIdAndPromoter(tenantId, p) > 0) {

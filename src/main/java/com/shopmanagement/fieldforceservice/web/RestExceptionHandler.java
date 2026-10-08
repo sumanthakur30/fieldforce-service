@@ -9,6 +9,8 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import com.shopmanagement.fieldforceservice.exception.ConflictException;
+import com.shopmanagement.fieldforceservice.exception.EntitlementUnavailableException;
+import com.shopmanagement.fieldforceservice.exception.ForbiddenException;
 import com.shopmanagement.fieldforceservice.exception.NotFoundException;
 
 import java.util.Map;
@@ -26,6 +28,16 @@ public class RestExceptionHandler {
     @ExceptionHandler(ConflictException.class)
     public ResponseEntity<Map<String, String>> conflict(ConflictException ex) {
         return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("message", ex.getMessage()));
+    }
+
+    @ExceptionHandler(ForbiddenException.class)
+    public ResponseEntity<Map<String, String>> forbidden(ForbiddenException ex) {
+        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of("message", ex.getMessage()));
+    }
+
+    @ExceptionHandler(EntitlementUnavailableException.class)
+    public ResponseEntity<Map<String, String>> entitlementDown(EntitlementUnavailableException ex) {
+        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(Map.of("message", ex.getMessage()));
     }
 
     @ExceptionHandler(DataIntegrityViolationException.class)

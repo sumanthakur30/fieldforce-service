@@ -39,5 +39,7 @@ public interface SalesmanRepository extends JpaRepository<Salesman, Long> {
 
     long countByTenantId(Long tenantId);
 
+    long countByTenantIdAndStatus(Long tenantId, FieldPersonStatus status);
+
     long countByTenantIdAndPromoter(Long tenantId, Promoter promoter);
 }
